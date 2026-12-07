@@ -142,3 +142,24 @@ func TestKnownVaultsOnlyThisSSHome(t *testing.T) {
 		t.Fatalf("without SS_HOME: %v", got)
 	}
 }
+
+func TestDevSymlinkSparesTheShadowsyncLink(t *testing.T) {
+	dir := t.TempDir()
+	ss := filepath.Join(dir, binaryName())
+	if err := os.WriteFile(ss, []byte("x"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	alias := filepath.Join(dir, "shadowsync")
+	dev := filepath.Join(dir, "ss-dev")
+	if err := os.Symlink(binaryName(), alias); err != nil {
+		t.Skip("symlinks not available:", err)
+	}
+	if err := os.Symlink(ss, dev); err != nil {
+		t.Fatal(err)
+	}
+	for p, want := range map[string]bool{ss: false, alias: false, dev: true, filepath.Join(dir, "missing"): false} {
+		if got := devSymlink(p); got != want {
+			t.Errorf("devSymlink(%s) = %v, want %v", filepath.Base(p), got, want)
+		}
+	}
+}
