@@ -304,14 +304,29 @@ func binaryName() string {
 }
 
 func installTarget(force bool) (string, error) {
-	exe, err := os.Executable()
-	if err != nil {
-		return "", err
-	}
-	if st, err := os.Lstat(exe); err == nil && st.Mode()&os.ModeSymlink != 0 && !force {
-		return "", fmt.Errorf("%s is a symlink (a development install): rebuild it, or run ss update --force to replace %s", exe, selfPath())
+	if p := invokedPath(); devSymlink(p) && !force {
+		return "", fmt.Errorf("%s is a symlink (a development install): rebuild it, or run ss update --force to replace %s", p, selfPath())
 	}
 	return selfPath(), nil
+}
+
+func invokedPath() string {
+	a := os.Args[0]
+	if !strings.ContainsRune(a, os.PathSeparator) {
+		if p, err := exec.LookPath(a); err == nil {
+			return p
+		}
+	}
+	return a
+}
+
+func devSymlink(p string) bool {
+	st, err := os.Lstat(p)
+	if err != nil || st.Mode()&os.ModeSymlink == 0 {
+		return false
+	}
+	t, err := os.Readlink(p)
+	return err != nil || t != binaryName()
 }
 
 func cmdUpdate(ctx context.Context, args []string) error {
