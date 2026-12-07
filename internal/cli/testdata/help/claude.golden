@@ -1,0 +1,13 @@
+Usage  ss claude [--vault <folder>] [--no-sync] [--dry-run] [<claude args>...]   ·   ss codex [...]
+
+Start Claude Code or Codex in this engagement, with the shadowsync skill, the ss-team tools (team status, broadcasts, vault notes), and instructions about where it is and where to save its output.
+
+  --vault <folder>   the engagement folder (default: $SS_VAULT, then the folder you're in)
+  --no-sync          don't start background sync
+  --dry-run          print what would be launched, without starting it
+  These options come first. Everything after them goes to the agent, -h and --help included:
+  ss claude --help is Claude Code's own help; this page is ss help claude. Use -- to end ss's options.
+
+Examples
+  cd ~/ShadowSync/acme && ss claude
+  ss codex -m gpt-5

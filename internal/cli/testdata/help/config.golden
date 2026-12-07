@@ -1,0 +1,33 @@
+Usage  ss config [--json] [path | vaults-dir <path> | claude|codex|terminal [<setting> <value>...]]
+
+Show or change this machine's settings: where engagement folders go, and how ss claude, ss codex and ss terminal start.
+
+  ss config                                show everything (all three launchers, set or default)
+  ss config path                           print the settings file's path
+  ss config --json                         everything as JSON, env values hidden (for scripts and the Obsidian plugin)
+  ss config claude|codex|terminal --json   one launcher as JSON
+  ss config vaults-dir <path>              where new engagement folders go (default ~/ShadowSync)
+
+  ss config claude|codex|terminal          show one launcher and how to change it
+    claude|codex args <arg>...             arguments always passed first; what you type after
+                                           ss claude still wins. No args clears them
+    claude|codex bin <path>                run this binary instead of claude/codex on PATH (no path: back to PATH)
+    claude|codex env NAME=value            add an environment variable; NAME= removes it (SS_* are set by ss)
+    claude|codex env NAME -                the same, reading the value from stdin (keeps it out of ps)
+    terminal shell <path>                  the zsh or bash ss terminal records (default $SHELL)
+    claude|codex|terminal reset            forget that launcher's settings
+
+  Settings are per machine, in /ss-home/config.json — never in the vault, so no teammate can change
+  how your agent starts. ss shows env names only, not values. ss claude --dry-run prints the final command.
+
+Examples
+  ss config
+  ss config claude
+  ss config claude args --model opus
+  ss config claude args                        # clear them
+  ss config codex args -m gpt-5 --search
+  ss config codex bin ~/.local/bin/codex
+  ss config claude env HTTPS_PROXY=http://127.0.0.1:8080
+  ss config claude env HTTPS_PROXY=            # remove it
+  ss config terminal shell /bin/bash
+  ss config vaults-dir ~/Work/Engagements

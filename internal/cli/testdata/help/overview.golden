@@ -1,0 +1,33 @@
+ShadowSync — shared context for offensive security teams and their AI agents
+
+Usage  ss <command> [arguments]
+
+Get started
+  login <server> <code>     log this machine in (code: Account → Devices in the web console)
+  open <engagement>         set up an engagement's folder and open it in Obsidian
+  whoami                    who you are and your engagements
+
+Work in an engagement
+  claude, codex             start an agent here, with the skill and team tools
+  terminal [<engagement>]   a recorded terminal (also: shell)
+  team [status] [<user>]    who is doing what
+  broadcast <title> [body]  tell the team something (a finding, data, a note)
+  inbox                     team broadcasts you haven't seen
+  sync                      sync now (normally automatic)
+  status                    this folder's sync state
+  vault check               find broken links, missing frontmatter, duplicates
+
+Manage
+  eng                       create engagements and manage who is on them
+  user create <name>        create a user (admins)
+  team list|create|add|...  teams and their members (admins)
+
+This machine
+  config [claude|codex|...] settings: folders, and how claude, codex, terminal start
+  hooks status              whether Claude Code and Codex approved ShadowSync's hooks
+  version                   versions here and what your server recommends
+  update                    install the versions your server recommends
+  logout                    forget this machine's login
+
+Run ss help <command> for details and examples.
+On macOS and Linux, shadowsync is the same command, for when another ss (such as iproute2's) comes first on your PATH.

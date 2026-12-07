@@ -1,0 +1,14 @@
+  ShadowSync
+  Shared context for offensive security teams and their AI agents
+  
+  development build
+  ────────────────────────────────────────
+  alice @ ss.example.com  ● connected
+  
+  
+  What next
+  
+  › ss eng create <id>   start a new engagement
+    ss help              view all commands
+  
+  ↑/↓ to move · enter to run · q to quit

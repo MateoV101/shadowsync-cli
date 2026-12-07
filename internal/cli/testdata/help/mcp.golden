@@ -1,0 +1,9 @@
+Usage  ss mcp [--vault <folder>] [--agent claude|codex]
+
+The ss-team MCP server that ss claude and ss codex give the agent. It speaks MCP over stdin and stdout; you don't run it by hand.
+
+  Tools: team_status, team_inbox, team_broadcast, and the vault tools (vault_search, vault_read, vault_write, ...),
+  which stay inside the engagement folder. Viewers get the reading tools only, and no team_broadcast.
+  --vault   the engagement folder (default: $SS_VAULT, then the folder you're in)
+  --agent   the agent using these tools: claude or codex (its broadcasts say which)
+  For another MCP client, register ss mcp --vault <folder> as a stdio server.

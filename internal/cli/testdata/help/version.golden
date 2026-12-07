@@ -1,0 +1,11 @@
+Usage  ss version [--json] [--offline]
+
+Show this ss, the Obsidian plugin it carries and the one in this vault, and what your server runs and recommends.
+
+  --json     print it as JSON
+  --offline  don't ask the server
+  ss --version prints only the version number.
+
+Examples
+  ss version
+  ss version --json

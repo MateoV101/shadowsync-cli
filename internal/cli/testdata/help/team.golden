@@ -1,0 +1,13 @@
+Usage  ss team [status] [<user>] [--since <duration>] [--json] [--vault <folder>]
+
+See who is doing what: each operator's status, recent commands, targets and overlaps (the same as the agents' team_status).
+
+  --since   how far back to look, like 6h or 90m (default 6h)
+  --json    print the raw team_status JSON
+  --vault   the engagement folder (default: $SS_VAULT, then the folder you're in)
+  ss team and ss team <user> are short for ss team status.
+  Team management (admins): ss team list | create | add | remove | delete (ss help team list)
+
+Examples
+  ss team
+  ss team status rita --since 24h

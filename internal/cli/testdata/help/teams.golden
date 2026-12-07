@@ -1,0 +1,10 @@
+Usage  ss team list [--json] | create <team> | add <team> <user>... | remove <team> <user> | delete <team> [--yes]
+
+Teams and their members (admins). Give a team access to an engagement with ss eng team add.
+
+  delete asks first in a terminal; elsewhere it needs -y, --yes.
+
+Examples
+  ss team create red
+  ss team add red rita bob
+  ss team delete red --yes

@@ -1,0 +1,15 @@
+Usage  ss vault check [--json] [--vault <folder>]
+
+Check this engagement's notes and list what needs fixing. Read-only and offline; exits 1 when it finds problems.
+
+  It reports: required frontmatter missing for a note's type; relation properties (evidence, affects, valid_on, ...)
+  and wikilinks that don't resolve, are ambiguous or point off limits; findings and credentials with no evidence;
+  host pages that share an ip, or whose name or hostname is in another one's aliases or hostname; conflict copies;
+  and raw files whose names team_status can't read.
+  --json    print the report as JSON
+  --vault   the engagement folder (default: $SS_VAULT, then the folder you're in)
+  Agents run the same check with the vault_check tool.
+
+Examples
+  ss vault check
+  ss vault check --json

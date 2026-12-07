@@ -1,0 +1,11 @@
+Usage  ss hooks status [--agent claude|codex] [--json] [--vault <folder>]
+
+Show whether Claude Code and Codex have approved ShadowSync's hooks, which bring them team broadcasts. Reads local settings only.
+
+  claude   approved once you accept Claude Code's "trust this folder" prompt for the engagement folder
+  codex    approved once you choose "Trust all and continue" when Codex asks to review hooks
+  --vault  the engagement folder (default: $SS_VAULT, then the folder you're in)
+
+Examples
+  ss hooks status
+  ss hooks status --agent codex --json

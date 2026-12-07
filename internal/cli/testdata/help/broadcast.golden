@@ -1,0 +1,16 @@
+Usage  ss broadcast [--kind <kind>] [--severity <severity>] [--note <path>] [--agent <agent>] [--vault <folder>] <title> [<body> | -]
+
+Tell everyone on the engagement something short: a finding, useful data, a heads-up. Their agents see it at their next step.
+
+  --kind      finding, data or note (default note)
+  --severity  info, low, medium, high or critical (default info)
+  --note      the note in the vault with the details, e.g. facts/findings/sqli-orders.md
+  --agent     claude or codex, when an agent sends it
+  --vault     the engagement folder (default: $SS_VAULT, then the folder you're in)
+  The title is up to 120 characters, the body up to 1000; - reads the body from stdin.
+  Viewers can read broadcasts but not send them.
+
+Examples
+  ss broadcast --kind finding --severity high --note facts/findings/sqli.md "SQLi in /api/orders" "id param, blind, time-based"
+  ss broadcast "switching to the mobile app"
+  ss broadcast --kind data "hosts in scope" - < scope.txt

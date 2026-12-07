@@ -1,0 +1,18 @@
+Usage  ss login <server> [<code>] [--api <url>]
+
+Log this machine in. Do it once; every engagement you are on uses the same login.
+
+  <server>      the server's host name or address, e.g. ss.example.com or 10.0.0.2, or a pasted console link (ss knows the ports)
+  <code>        a one-time device code: web console → Account → Devices → Add device
+                (valid for a short time and for this one machine)
+                Leave it out to be asked for it without echo, so it stays out of your shell history,
+                or set SS_DEVICE_CODE.
+  --api <url>   the vault API's address, when it isn't the server on port 8443 (also SS_API_URL)
+  After that the machine renews its own certificate: any command and the background sync renew it at
+  half-life, and up to 120 days after it expired. Past that, or if the device was removed, ss says it
+  needs re-linking: run ss login again with a new code.
+  Running it again with a new code replaces the login.
+
+Examples
+  ss login ss.example.com ssc_...
+  ss login 10.0.0.2 ssc_...

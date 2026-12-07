@@ -1,0 +1,17 @@
+Usage  ss inbox [--all] [--json] [--limit <n>] [--vault <folder>]
+
+Show the team broadcasts you haven't seen yet (then they count as seen). Background sync keeps them in .shadowsync/, so this works offline.
+
+  --all     show every broadcast kept here, not only new ones
+  --json    print them as JSON
+  --limit   show at most this many, the newest (default 20)
+  --vault   the engagement folder (default: $SS_VAULT, then the folder you're in)
+  --hook claude|codex   what agents' hooks run: reads the hook's JSON on stdin, adds new broadcasts
+                        to the agent's context, never uses the network and never fails
+  --wait --hook claude  what Claude Code's background hook runs: waits for a new broadcast, then wakes
+                        an idle session so it reads it and updates its notes
+
+Examples
+  ss inbox
+  ss inbox --all --limit 100
+  ss inbox --json

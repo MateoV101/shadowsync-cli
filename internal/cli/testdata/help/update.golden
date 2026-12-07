@@ -1,0 +1,13 @@
+Usage  ss update [--check] [-y, --yes] [--force]
+
+Install the ss and Obsidian plugin versions your server recommends. The server says which release it accepts; ss downloads it from GitHub, checks its SHA-256 and replaces itself.
+
+  --check    only show what would change
+  -y, --yes  don't ask first. Going back to an older version always asks, in a terminal: --yes doesn't cover it
+  --force    also replace a symlinked development install
+  It updates the plugin in every ShadowSync vault that has it and restarts running background sync.
+  If your server doesn't accept this ss (it's too new or too old), it installs the version the server recommends.
+
+Examples
+  ss update --check
+  ss update

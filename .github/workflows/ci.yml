@@ -1,0 +1,138 @@
+name: ci
+on: [push, pull_request]
+permissions: { contents: read }
+env:
+  GO_VERSION: "1.27.4"
+  GOTOOLCHAIN: local
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+        env: { POSTGRES_USER: ss, POSTGRES_PASSWORD: ss, POSTGRES_DB: ss }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U ss -d ss" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false, path: shadowsync-cli }
+      - name: may this run read the sibling repos?
+        id: siblings
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REPO: ${{ github.repository }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          HAS_TOKEN: ${{ secrets.SIBLING_REPO_TOKEN != '' }}
+          PUBLIC: ${{ github.event.repository.private == false }}
+        run: |
+          ok=false
+          if [ "$HAS_TOKEN" = true ]; then
+            if [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ]; then ok=true; fi
+            if [ "$EVENT" = pull_request ] && [ "$HEAD_REPO" = "$REPO" ]; then ok=true; fi
+          fi
+          if [ "$PUBLIC" = true ]; then ok=true; fi
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+          if [ "$ok" != true ]; then
+            echo "::notice title=sibling repos skipped::While the repositories are private, the sibling repos can only be read with the SIBLING_REPO_TOKEN secret, on pushes to main and on pull requests from this repository. This run skips the e2e tests, the embedded-plugin check, the pathnorm contract and the e2e module's vet and lint; run make ci locally with the sibling repos checked out next to this one."
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: steps.siblings.outputs.ok == 'true'
+        with: { persist-credentials: false, repository: "${{ github.repository_owner }}/shadowsync-server", path: shadowsync-server, token: "${{ secrets.SIBLING_REPO_TOKEN || github.token }}" }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: steps.siblings.outputs.ok == 'true'
+        with: { persist-credentials: false, repository: "${{ github.repository_owner }}/shadowsync-obsidian-plugin", path: shadowsync-obsidian-plugin, token: "${{ secrets.SIBLING_REPO_TOKEN || github.token }}" }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: "${{ env.GO_VERSION }}"
+          cache-dependency-path: |
+            shadowsync-cli/go.sum
+            shadowsync-cli/test/e2e/go.sum
+      - name: format, vet (darwin, linux, windows)
+        working-directory: shadowsync-cli
+        env: { SIBLINGS: "${{ steps.siblings.outputs.ok }}" }
+        run: |
+          test -z "$(gofmt -l .)"
+          if [ "$SIBLINGS" = true ]; then make vet; else make vet MODULES=.; fi
+      - name: embedded plugin, pathnorm contract
+        if: steps.siblings.outputs.ok == 'true'
+        working-directory: shadowsync-cli
+        run: |
+          scripts/sync-plugin.sh --check
+          make contract
+      - name: unit tests (race, coverage)
+        working-directory: shadowsync-cli
+        run: |
+          export HOME=$RUNNER_TEMP/home SS_HOME=$RUNNER_TEMP/ss SS_VAULTS=$RUNNER_TEMP/vaults SS_NO_LAUNCH=1; mkdir -p "$HOME"
+          go test -race -count=1 -coverpkg=./... -coverprofile=cover.out ./...
+          go tool cover -func=cover.out | tail -1
+      - name: e2e tests (race; coverage of the ss binary they drive)
+        if: steps.siblings.outputs.ok == 'true'
+        working-directory: shadowsync-cli/test/e2e
+        env: { SS_TEST_DATABASE_URL: "postgres://ss:ss@localhost:5432/ss?sslmode=disable" }
+        run: |
+          export HOME=$RUNNER_TEMP/home SS_HOME=$RUNNER_TEMP/ss SS_VAULTS=$RUNNER_TEMP/vaults SS_NO_LAUNCH=1 SS_E2E_COVERDIR=$RUNNER_TEMP/cover
+          go test -race -count=1 ./...
+          go tool covdata percent -i=$SS_E2E_COVERDIR
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a
+        with: { version: v2.15.0, working-directory: shadowsync-cli, install-mode: binary }
+      - name: lint (every GOOS; the e2e module too when the sibling repos are here)
+        working-directory: shadowsync-cli
+        env: { SIBLINGS: "${{ steps.siblings.outputs.ok }}" }
+        run: |
+          if [ "$SIBLINGS" = true ]; then make lint LINT=golangci-lint; else make lint LINT=golangci-lint MODULES=.; fi
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with: { go-version: "${{ env.GO_VERSION }}" }
+      - name: unit tests (race)
+        run: |
+          export HOME=$RUNNER_TEMP/home SS_HOME=$RUNNER_TEMP/ss SS_VAULTS=$RUNNER_TEMP/vaults SS_NO_LAUNCH=1; mkdir -p "$HOME"
+          go test -race -count=1 ./...
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false, path: shadowsync-cli }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with: { go-version: "${{ env.GO_VERSION }}", cache-dependency-path: shadowsync-cli/go.sum }
+      - name: unit tests
+        working-directory: shadowsync-cli
+        shell: bash
+        run: |
+          export HOME=$RUNNER_TEMP/home SS_HOME=$RUNNER_TEMP/ss SS_VAULTS=$RUNNER_TEMP/vaults SS_NO_LAUNCH=1; mkdir -p "$HOME"
+          go test -count=1 ./...
+      - name: installer (offline, from a locally built release)
+        working-directory: shadowsync-cli
+        shell: pwsh
+        run: |
+          $env:TARGETS = "windows/amd64"
+          bash scripts/release.sh 0.0.0-ci dist/ci
+          $env:SS_ARCHIVE = (Resolve-Path dist/ci/ss_0.0.0-ci_windows_amd64.zip).Path
+          ./scripts/install.ps1
+          & "$env:LOCALAPPDATA\Programs\ShadowSync\ss.exe" --version
+  vuln:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with: { go-version: "${{ env.GO_VERSION }}" }
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+  cross:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { target: [darwin/amd64, darwin/arm64, linux/amd64, linux/arm64, windows/amd64, windows/arm64] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with: { go-version: "${{ env.GO_VERSION }}" }
+      - env: { TARGET: "${{ matrix.target }}", CGO_ENABLED: "0" }
+        run: |
+          export GOOS=${TARGET%/*} GOARCH=${TARGET#*/}
+          go build -o /dev/null ./cmd/ss
+          go vet ./...

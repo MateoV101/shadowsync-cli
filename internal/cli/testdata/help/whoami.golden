@@ -1,0 +1,5 @@
+Usage  ss whoami [--json]
+
+Show who this machine is logged in as, and your engagements and roles.
+
+  --json   print it as JSON

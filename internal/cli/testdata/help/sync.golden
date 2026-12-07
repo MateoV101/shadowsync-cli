@@ -1,0 +1,22 @@
+Usage  ss sync [--watch | --start | --now | --allow-deletes] [--interval <duration>] [--settle <duration>] [--vault <folder>]
+
+Sync this engagement folder now. Agents, recorded terminals and the Obsidian plugin start background sync for you, so you rarely need this.
+
+  --watch     keep syncing (live updates from the server, local changes every interval)
+  --start     start background sync (ss sync --watch, logging to .shadowsync/sync.log) unless it is running, and return
+              its state is in .shadowsync/status.json, which the Obsidian plugin shows in its status bar
+  --now       if background sync is running, make it sync at once (also ends a wait to retry); otherwise sync once
+  --allow-deletes
+              let the held-back deletions through: when many files vanish at once (at least 10 and over a quarter of
+              the vault, or every file of a top-level folder with 3 or more), sync deletes none of them on the server
+              until you run this
+  --interval  with --watch, how often to look for local changes (default 3s)
+  --settle    with --watch, upload a changed file only once it has been unchanged this long (default 3s;
+              10s for files over 1 MB, 30s over 10 MB; at most 2 minutes for a file that keeps changing; 0 uploads at once)
+  --vault     the engagement folder (default: the folder you're in)
+
+Examples
+  ss sync
+  ss sync --start
+  ss sync --now
+  ss sync --allow-deletes

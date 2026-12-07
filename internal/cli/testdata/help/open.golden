@@ -1,0 +1,10 @@
+Usage  ss open [<engagement>] [--no-launch]
+
+Open an engagement: the first time it creates its folder and syncs it; then it sets up Obsidian and opens it.
+
+  --no-launch   set everything up but don't start Obsidian
+  Without an engagement, it opens the one whose folder you're in.
+
+Examples
+  ss open acme
+  ss open acme --no-launch

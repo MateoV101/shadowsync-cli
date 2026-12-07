@@ -1,0 +1,9 @@
+Usage  ss terminal [<engagement>] [--no-sync]   (also: ss shell)
+
+Open your shell in a recorded terminal: every command run inside the engagement folder is logged with its output for the team.
+
+  Without an engagement, it uses the folder you're in. Type exit to leave.
+
+Examples
+  ss terminal acme
+  ss terminal

@@ -1,0 +1,22 @@
+Usage  ss eng <subcommand> [<args>]
+
+Engagements and who is on them.
+
+  list [--json]                                  engagements you can see
+  create <id>                                    create one; you become its owner and its folder is set up
+  members [--eng <id>] [--json]                  who is on it, directly or through a team
+  user add <user> [--role <role>] [--eng <id>]   put a user on it; role: operator (default), viewer or owner
+  user remove <user> [--eng <id>] [--yes]        take them off
+  team add <team> [--role <role>] [--eng <id>]   give a whole team access: operator (default) or viewer
+  team remove <team> [--eng <id>] [--yes]        take that access away
+  archive <id> [--yes]                           admins: freeze and pack it (you type the id to confirm)
+  restore <id>                                   admins: bring an archived one back
+  export [<id>] [-o, --output <file>]            admins: download a zip
+  --eng defaults to the engagement whose folder you're in. Owners manage their own engagements; admins all.
+  Removing and archiving ask first in a terminal; elsewhere they need -y, --yes.
+
+Examples
+  ss eng create acme
+  ss eng user add rita --role viewer
+  ss eng team add red --eng acme
+  ss eng export acme -o acme.zip

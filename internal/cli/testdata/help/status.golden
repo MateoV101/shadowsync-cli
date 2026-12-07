@@ -1,0 +1,6 @@
+Usage  ss status [--json] [--vault <folder>]
+
+Show this folder's local sync state: files and who owns them.
+
+  --json    print it as JSON
+  --vault   the engagement folder (default: the folder you're in)

@@ -1,0 +1,7 @@
+Usage  ss user create <name> [--admin]
+
+Create a user (admins). It prints a temporary password; they sign in to the console, choose their own and add their machine (Account → Devices → Add device).
+
+Examples
+  ss user create rita
+  ss user create dana --admin

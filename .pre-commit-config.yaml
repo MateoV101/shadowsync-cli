@@ -1,0 +1,6 @@
+repos:
+  - repo: local
+    hooks:
+      - { id: fmt, name: golangci-lint fmt, entry: make fmt, language: system, pass_filenames: false, types: [go] }
+      - { id: lint, name: golangci-lint (changed code), entry: golangci-lint run --new-from-rev=HEAD, language: system, pass_filenames: false, types: [go] }
+      - { id: plugin, name: embedded plugin is current, entry: scripts/sync-plugin.sh --check, language: system, pass_filenames: false, files: ^internal/obsidianplugin/ }
