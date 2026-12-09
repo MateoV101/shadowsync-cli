@@ -2,6 +2,10 @@
 
 All notable changes to `ss`. Versions follow [semantic versioning](https://semver.org). The release notes for every ShadowSync component are also in the [docs changelog](https://github.com/MateoV101/shadowsync-docs/blob/main/docs/changelog/index.md).
 
+## 1.0.1
+
+- **`shadowsync update` works on macOS.** `ss update` refused to run through any symlink on macOS, including the `shadowsync` link the installer adds, and never noticed symlinks on Linux. It now checks the path it was started from on every system and only refuses links other than `shadowsync` → `ss` (development installs), unless you pass `--force`.
+
 ## 1.0.0
 
 The first release.
