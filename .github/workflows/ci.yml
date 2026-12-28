@@ -77,7 +77,7 @@ jobs:
           export HOME=$RUNNER_TEMP/home SS_HOME=$RUNNER_TEMP/ss SS_VAULTS=$RUNNER_TEMP/vaults SS_NO_LAUNCH=1 SS_E2E_COVERDIR=$RUNNER_TEMP/cover
           go test -race -count=1 ./...
           go tool covdata percent -i=$SS_E2E_COVERDIR
-      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a
+      - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6
         with: { version: v2.15.0, working-directory: shadowsync-cli, install-mode: binary }
       - name: lint (every GOOS; the e2e module too when the sibling repos are here)
         working-directory: shadowsync-cli
